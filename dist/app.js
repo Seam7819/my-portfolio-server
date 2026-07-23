@@ -16,13 +16,25 @@ const faq_route_1 = require("./modules/faq/faq.route");
 const newsletter_route_1 = require("./modules/newsletter/newsletter.route");
 const analytics_route_1 = require("./modules/analytics/analytics.route");
 const app = (0, express_1.default)();
+const allowedOrigins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://my-portfolio-client-umber.vercel.app",
+];
 // Middleware
 app.use(express_1.default.json());
 app.use((0, compression_1.default)());
 app.use((0, cors_1.default)({
-    // origin: "http://localhost:3000",
-    origin: "https://my-portfolio-client-umber.vercel.app",
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+        }
+        callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
 }));
 app.use("/api/user", user_routes_1.userRouter);
 app.use("/api/auth", auth_route_1.AuthRoute);

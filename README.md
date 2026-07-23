@@ -60,6 +60,14 @@ DATABASE_URL="postgresql://postgres:123456@localhost:5432/my_portfolio_server?sc
 //backend JWT verify
 JWT_SECRET="mySuperSecretKey"
 
+// contact form email delivery
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_USER="your-email@gmail.com"
+SMTP_PASS="your-app-password"
+SMTP_FROM="your-email@gmail.com"
+CONTACT_TO_EMAIL="sultan.seam23@gmail.com"
+
 
 Run Prisma migrations (if using Prisma):
 

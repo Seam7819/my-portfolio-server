@@ -41,14 +41,51 @@ const getAllBlogs = async (req, res) => {
         res.status(500).json({ success: false, message: error.message });
     }
 };
+// const getBlogById = async (req: Request, res: Response) => {
+//   try {
+//     const id = parseInt(req.params.id);
+//     const result = await BlogService.getBlogById(id);
+//     res.status(200).json(result);
+//   } catch (error: any) {
+//     res.status(404).json({ success: false, message: error.message });
+//   }
+// };
+// const getBlogById = async (req: Request, res: Response) => {
+//   try {
+//     const { id } = req.params;
+//     const blogId = parseInt(id);
+//     if (isNaN(blogId)) {
+//       return res.status(400).json({ success: false, message: "ID must be a number" });
+//     }
+//     const result = await BlogService.getBlogById(blogId);
+//     if (!result) {
+//       return res.status(404).json({ success: false, message: "Blog not found" });
+//     }
+//     res.status(200).json(result);
+//   } catch (error: any) {
+//     res.status(500).json({ success: false, message: error.message });
+//   }
+// };
 const getBlogById = async (req, res) => {
     try {
-        const id = parseInt(req.params.id);
-        const result = await blog_service_1.BlogService.getBlogById(id);
-        res.status(200).json(result);
+        const { id } = req.params;
+        let result;
+        if (!isNaN(Number(id))) {
+            result = await blog_service_1.BlogService.getBlogById(Number(id));
+        }
+        else {
+            result = await db_1.default.blog.findUnique({
+                where: { slug: id },
+                include: { author: { select: { name: true, email: true } } }
+            });
+        }
+        if (!result) {
+            return res.status(404).json({ success: false, message: "Blog not found" });
+        }
+        res.status(200).json({ success: true, blog: result });
     }
     catch (error) {
-        res.status(404).json({ success: false, message: error.message });
+        res.status(500).json({ success: false, message: error.message });
     }
 };
 const updateBlog = async (req, res) => {

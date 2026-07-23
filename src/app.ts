@@ -12,6 +12,11 @@ import { NewsletterRoutes } from "./modules/newsletter/newsletter.route";
 import { AnalyticsRoutes } from "./modules/analytics/analytics.route";
 
 const app = express();
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "https://my-portfolio-client-umber.vercel.app",
+];
 
 // Middleware
 app.use(express.json());
@@ -19,11 +24,17 @@ app.use(compression());
 
 app.use(
   cors({
-    // origin: "http://localhost:3000",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
 
-    origin: "https://my-portfolio-client-umber.vercel.app",
-
+      callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 

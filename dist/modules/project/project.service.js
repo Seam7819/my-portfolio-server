@@ -33,10 +33,18 @@ const getAllProjects = async () => {
     });
 };
 const getProjectById = async (id) => {
-    return await db_1.default.project.findUnique({
+    const project = await db_1.default.project.findUnique({
         where: { id },
-        include: { author: { select: { id: true, name: true, email: true } } },
+        include: {
+            author: {
+                select: { id: true, name: true, email: true }
+            }
+        },
     });
+    if (!project) {
+        throw new Error(`Project with ID ${id} not found`);
+    }
+    return project;
 };
 const updateProject = async (id, payload) => {
     var _a, _b;

@@ -24,10 +24,22 @@ const getProjectById = async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const result = await project_service_1.ProjectService.getProjectById(id);
-        res.status(200).json(result);
+        if (!result) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found!"
+            });
+        }
+        res.status(200).json({
+            success: true,
+            data: result
+        });
     }
     catch (error) {
-        res.status(404).json({ success: false, message: error.message });
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
 };
 const updateProject = async (req, res) => {

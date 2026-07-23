@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getAllContactsService = exports.createContact = void 0;
 const db_1 = __importDefault(require("../../config/db"));
+const mailer_1 = require("../../utils/mailer");
 const createContact = async (payload) => {
     const contact = await db_1.default.contact.create({
         data: {
@@ -13,6 +14,12 @@ const createContact = async (payload) => {
             subject: payload.subject,
             message: payload.message,
         },
+    });
+    await (0, mailer_1.sendContactEmail)({
+        name: payload.name,
+        email: payload.email,
+        subject: payload.subject,
+        message: payload.message,
     });
     return contact;
 };
