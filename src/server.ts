@@ -1,7 +1,7 @@
 
 
 import dotenv from "dotenv";
-import prisma from "./config/db";
+import { connectToDatabase } from "./config/db";
 import app from "./app";
 import http, { Server } from "http";
 
@@ -9,29 +9,19 @@ dotenv.config();
 
 let server: Server | null = null;
 
-async function connectToDB() {
-  try {
-    await prisma.$connect();
-    console.log("*** DB connection successfull!!");
-  } catch (error) {
-    console.log("*** DB connection failed!");
-    process.exit(1);
-  }
-}
-
 async function startServer() {
   try {
-    await connectToDB();
-    server = http.createServer(app);
-    server.listen(process.env.PORT, () => {
-      console.log(`🚀 Server is running on port ${process.env.PORT}`);
-    });
-
-    handleProcessEvents();
+    await connectToDatabase();
   } catch (error) {
-    console.error("❌ Error during server startup:", error);
-    process.exit(1);
+    console.error("❌ Error during database initialization:", error);
   }
+
+  server = http.createServer(app);
+  server.listen(process.env.PORT || 5000, () => {
+    console.log(`🚀 Server is running on port ${process.env.PORT || 5000}`);
+  });
+
+  handleProcessEvents();
 }
 
 /**

@@ -4,34 +4,23 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const dotenv_1 = __importDefault(require("dotenv"));
-const db_1 = __importDefault(require("./config/db"));
+const db_1 = require("./config/db");
 const app_1 = __importDefault(require("./app"));
 const http_1 = __importDefault(require("http"));
 dotenv_1.default.config();
 let server = null;
-async function connectToDB() {
-    try {
-        await db_1.default.$connect();
-        console.log("*** DB connection successfull!!");
-    }
-    catch (error) {
-        console.log("*** DB connection failed!");
-        process.exit(1);
-    }
-}
 async function startServer() {
     try {
-        await connectToDB();
-        server = http_1.default.createServer(app_1.default);
-        server.listen(process.env.PORT, () => {
-            console.log(`🚀 Server is running on port ${process.env.PORT}`);
-        });
-        handleProcessEvents();
+        await (0, db_1.connectToDatabase)();
     }
     catch (error) {
-        console.error("❌ Error during server startup:", error);
-        process.exit(1);
+        console.error("❌ Error during database initialization:", error);
     }
+    server = http_1.default.createServer(app_1.default);
+    server.listen(process.env.PORT || 5000, () => {
+        console.log(`🚀 Server is running on port ${process.env.PORT || 5000}`);
+    });
+    handleProcessEvents();
 }
 /**
  * Gracefully shutdown the server and close database connections.
